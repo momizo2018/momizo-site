@@ -26,361 +26,9 @@
 <link rel="icon" href="assets/icon/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="assets/icon/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/common/site.css">
+<script src="assets/common/lamp.js"></script>
 <style>
-/* ===== 共通：光の法則 ===== */
-/* 揉蔵サイト — 光の法則（規格書 2.2 と同じ文）
-   1. 光源は1つ：上方のランプだけ。明るさ・にじみ・縁の光は上から。下へ行くほど暗くなる
-   2. 近いほど光を受ける：層は 奥（下地・頭の写真）→ 中（写真・文）→ 手前（ガラスの面・上下のバー）。手前ほど明るく、透ける。面の明るさと透明度は透明度の段階から選ぶ
-   3. 区切りは光と余白：線や枠で囲まない。まとまりは余白で分ける
-   4. 線は機能だけ：入力欄の縁、数値をつなぐリーダー、まとまりを示す括弧の線、値の区切り、見出しの下の光の線。飾りの線は描かない
-   5. 動きは灯りとスイッチ：ページが見せるもの（開いたとき・画面に入ったとき）は、灯りが点くように透明から見える状態へ変わる（dur-light。消えるときも同じ）。光源は1つなので、開いたときに見えているものは一斉に点く。点くのは場所（まとまり）に1回だけで、後から届いた中身はすぐ置く（dur-base）。触れた・押したものは、スイッチのようにすぐ応える（dur-base。押した瞬間は dur-press）。位置や大きさが変わるのは、奥の層（頭の写真）の視差・押した瞬間の縮み・場所を譲るとき（どいたものが消えきってから動く）だけ
-   6. 写真も同じランプで照らす：写真はセピアでくすませず、黒を締める。地図は写真ではないので、明暗を反転して暗い部屋になじませ、灯りの色をうっすら乗せる
-   7. 飾りは光でできるものだけ：にじみ・光の線・光の粒・灯る点・印のほのかな光。絵の飾り（罫・角飾り・飾り枠）は使わない
-   8. 寄せ：見出し（主）に付くもの（ひとこと・本文・説明文・特徴の札・小さな文）は、主と同じ寄せにする。主の寄せ：ページの題・区画の見出し・大きな数字は中央、小見出し・コース名（題と副題）は左。主を持たないもの：ページ内の目次・ボタン・フッターは中央、それ以外は左。画面の幅で寄せを変えない。トップは題を見せない（見えている頭はロゴで左）ので、最初の文章は主を持たない本文として左
-*/
-/* ===== 共通：光の法則ここまで ===== */
-
-/* ===== 共通：土台 ===== */
-:root {
-  /* 色（灯りの色と、生成りの文字） */
-  --ink-2: #f1e7d6; --muted: #d4c6b0; --soft: #bda98e; --faint: #a08c74;
-  --accent: #c9a46c; --accent-hover: #dcb985;
-  --on-accent: #211913;
-  --night: #140f0b;           /* 奥の層：灯りの届かない暗さ */
-  --paper: #1a130e;
-  --err: #ef9a86;
-  /* 光の段階（透明度 .08 / .16 / .24 / .48 / .64） */
-  --ink-08: rgba(241,231,214,.08);
-  --ink-16: rgba(241,231,214,.16);
-  --ink-24: rgba(241,231,214,.24);
-  --accent-08: rgba(201,164,108,.08);
-  --accent-16: rgba(201,164,108,.16);
-  --accent-24: rgba(201,164,108,.24);
-  --accent-48: rgba(201,164,108,.48);
-  --shade-16: rgba(0,0,0,.16); --shade-48: rgba(0,0,0,.48);
-  /* 手前の層：ガラスの面 */
-  --surface: #2e241c;          /* ガラスの面の色（透明度を掛けて使う） */
-  --surface-48: rgba(46,36,28,.48); --surface-64: rgba(46,36,28,.64);
-  --night-64: rgba(20,15,11,.64);
-  --blur: 16px;
-  --edge-light: inset 0 var(--bw) 0 var(--ink-16);      /* 縁の光は上側だけ（法則1） */
-  --glass-shadow: 0 var(--sp-6) var(--sp-16) var(--shade-48);
-
-  /* 間隔 */
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
-  --sp-12: 48px; --sp-16: 64px; --sp-32: 128px; --sp-40: 160px;
-  --gap-tight: var(--sp-1);
-  --gap-item: var(--sp-2);
-  --gap-list: var(--sp-3);
-  --gap-head: var(--sp-4);
-  --gap-block: var(--sp-6);
-  --gap-section: var(--sp-12);
-  --page-group: var(--sp-16);
-  --page-section: var(--sp-40);
-
-  /* 横の位置 */
-  --page-pad: var(--sp-6);
-  --col: 640px;               /* 文を読む幅 */
-  --wide: 1120px;             /* 2列・3列に並べるまとまりの幅 */
-  --bar-w: 560px;             /* 上下のバー・メニューの幅 */
-  --pad-glass: var(--sp-8);
-  --btn-w: 400px;
-  --pad-part: var(--sp-3) var(--sp-4);
-  --pad-chip: var(--sp-2) var(--sp-4);
-  --day-col: var(--sp-16);
-
-  /* 部品の大きさ */
-  --size-control: var(--sp-16);
-  --to-top: var(--sp-8);
-  --logo-h: 50px;
-  --logo-foot: 48px;
-  --ph-h: 360px;
-
-  /* 線・角丸 */
-  --bw: 1px; --focus-w: 2px;
-  --r-md: 16px; --r-xl: 24px; --r-pill: 999px;
-
-  /* 文字（見出しを一段大きくして、文との差で強さを出す） */
-  --font-sans: "Inter", "M PLUS 1", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-  --fw-regular: 400; --fw-medium: 500;
-  --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px;
-  --ls-heading: .08em;
-  --lh-none: 1; --lh-ui: 1.4; --lh-text: 1.9;
-
-  /* 動き */
-  --dur-press: .1s; --dur-base: .2s; --dur-light: .8s;
-  --ease: cubic-bezier(.61, 1, .88, 1);
-  --press: .97; --dim: .6; --disabled: .4;
-  --parallax: .24;            /* 奥の層の遅れ（頭の写真） */
-
-  /* 奥の層：光の粒・天井のにじみ・下地 */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .85 .03 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --bg-page:
-    var(--grain),
-    radial-gradient(86% 100lvh at 50% 0%, var(--accent-16), transparent),
-    var(--night);
-
-  color-scheme: dark;
-}
-@media (max-width: 480px) { :root { --page-pad: var(--sp-5); --page-section: var(--sp-32); --pad-glass: var(--sp-6); --ph-h: 280px; --fs-xl: 24px; } }
-
-/* ---------- 土台 ---------- */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-[hidden] { display: none !important; }   /* hidden を付けたものは、部品の display によらず出さない */
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--night); }
-body {
-  font-family: var(--font-sans); font-weight: var(--fw-regular); font-size: var(--fs-md); line-height: var(--lh-text);
-  color: var(--ink-2); background: var(--bg-page); background-repeat: repeat, no-repeat;
-  -webkit-font-smoothing: antialiased; overflow-x: hidden; min-height: 100svh;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-h1, h2, h3 { font-weight: var(--fw-medium); line-height: var(--lh-ui); }
-main p { color: var(--muted); }
-a { color: inherit; }
-a:focus-visible, button:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: var(--focus-w); }
-section[id] { scroll-margin-top: var(--page-group); }
-
-/* ---------- 並び：文を読む幅と、まとまりの幅 ---------- */
-.card { position: relative; }
-.wrap, main > :not(:has(> .wrap)) { width: min(100% - var(--page-pad) * 2, var(--col)); margin-inline: auto; }
-/* ヘッダー：頭の写真の下にロゴ */
-.key + .wrap { padding-top: var(--gap-section); }
-
-/* ---------- 見出し（光の線：法則4・7） ---------- */
-h1, h2 { font-size: var(--fs-xl); letter-spacing: var(--ls-heading); margin-bottom: var(--gap-section); }
-.page-title h1::after, .sec h2:not(.name)::after {
-  content: ""; display: block; width: var(--sp-12); height: var(--bw); margin-top: var(--gap-head);
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  box-shadow: 0 0 var(--sp-3) var(--accent-48);
-}
-h3 { font-size: var(--fs-lg); font-weight: var(--fw-medium); letter-spacing: var(--ls-heading); }
-
-/* ---------- ページの並び（区切りは余白：法則3） ---------- */
-.sec { margin-top: var(--page-section); }
-.rows { list-style: none; display: grid; gap: var(--gap-section); }
-
-/* ---------- 新しいタブで開くリンク（線のボタンは矢印の丸を持つ） ---------- */
-a[target="_blank"]:not(.line)::after { content: "\a0↗"; display: inline-block; color: var(--faint); }
-
-/* ---------- ロゴ ---------- */
-.brand { display: block; width: fit-content; text-decoration: none; transition: opacity var(--dur-base) var(--ease); }
-.brand img { display: block; width: auto; height: var(--logo-h); }
-.site-foot .brand img { height: var(--logo-foot); }
-
-/* ---------- ページ内の目次（線なし） ---------- */
-.nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-head) var(--gap-section); width: min(100% - var(--page-pad) * 2, var(--col)); margin: var(--page-group) auto 0; }
-.nav a { padding: var(--gap-item) 0; font-size: var(--fs-sm); line-height: var(--lh-none); letter-spacing: var(--ls-heading); text-decoration: none; white-space: nowrap; color: var(--soft); transition: color var(--dur-base) var(--ease); }
-@media (hover: hover) { .brand:hover { opacity: var(--dim); } .nav a:hover { color: var(--ink-2); } }
-
-/* ---------- ガラスの面（手前の層：法則2） ---------- */
-.notice, .big, .done, .line, .dock, .topbar, .menu {
-  background: var(--surface-48);
-  box-shadow: var(--edge-light), var(--glass-shadow);
-}
-/* ぼかしは画面に固定された面だけ（下を文や写真が流れるところ）。重い処理なので数を絞る */
-.dock, .topbar, .menu { -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
-
-/* ---------- 画面下のメニュー ---------- */
-.dock {
-  position: fixed; left: 50%; bottom: var(--sp-3); z-index: 10;
-  width: min(100% - var(--page-pad) * 2, var(--bar-w)); translate: -50% 0;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  margin-bottom: env(safe-area-inset-bottom, 0px);
-  border-radius: var(--r-pill); background: var(--surface-64);
-  /* 出し入れも、最初に出るときと同じく灯りが点く・消える（透明度だけ） */
-  transition: opacity var(--dur-light) var(--ease);
-  animation: lamp-on var(--dur-light) var(--ease);
-}
-.dock.hide { opacity: 0; pointer-events: none; }
-.dock a {
-  position: relative; display: grid; place-content: center;
-  min-height: var(--size-control); font-weight: var(--fw-medium); line-height: var(--lh-ui); letter-spacing: var(--ls-heading); text-decoration: none; white-space: nowrap;
-  border-radius: var(--r-pill);
-  transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
-}
-.dock a:first-child { background: var(--accent); color: var(--on-accent); }
-.dock a:active { transform: scale(var(--press)); transition-duration: var(--dur-press); }
-@media (hover: hover) { .dock a:hover { opacity: var(--dim); } }
-
-/* ---------- フッター ---------- */
-.site-foot { margin-top: var(--page-section); padding: 0 0 var(--page-group); text-align: center; background: radial-gradient(80% 100% at 50% 100%, var(--accent-08), transparent 70%); }
-.foot-body { width: min(100% - var(--page-pad) * 2, var(--col)); margin-inline: auto; }
-.foot-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--gap-item); }
-.foot-row .brand { grid-column: 2; }
-.foot-row .to-top { grid-column: 3; justify-self: end; }
-.foot-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-list) var(--gap-section); margin-top: var(--gap-section); }
-.foot-links a { display: inline-block; padding: var(--gap-item) 0; font-size: var(--fs-sm); line-height: var(--lh-ui); letter-spacing: var(--ls-heading); text-decoration: none; color: var(--muted); transition: color var(--dur-base) var(--ease); }
-@media (hover: hover) { .foot-links a:hover { color: var(--accent); } }
-.to-top { flex: 0 0 var(--to-top); width: var(--to-top); height: var(--to-top); display: grid; place-items: center; border-radius: 50%; background: var(--surface-48); box-shadow: var(--edge-light); line-height: var(--lh-none); text-decoration: none; color: var(--muted); transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease); }
-@media (hover: hover) { .to-top:hover { background: var(--accent); color: var(--on-accent); } }
-.footer { margin-top: var(--gap-section); font-size: var(--fs-sm); line-height: var(--lh-none); color: var(--faint); }
-
-/* ---------- 灯りが点く（法則5：透明度だけ。位置は動かない） ---------- */
-@keyframes lamp-on { from { opacity: 0; } }
-.js .lit { opacity: 0; transition: opacity var(--dur-light) var(--ease); }
-.js .lit.on { opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .js .lit { opacity: 1; }
-}
-/* ===== 共通：土台ここまで ===== */
-
-/* ===== 共通：三本線のメニュー ===== */
-.menu-btn {
-  position: fixed; z-index: 10;
-  top: calc(env(safe-area-inset-top, 0px) + var(--sp-4)); right: var(--page-pad);
-  width: var(--sp-12); height: var(--sp-12); display: grid; place-items: center; padding: 0; cursor: pointer;
-  border: 0; border-radius: 50%; background: var(--surface-48); color: var(--ink-2);
-  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); box-shadow: var(--edge-light);
-  transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
-  animation: lamp-on var(--dur-light) var(--ease);
-}
-.menu-btn svg { display: block; }
-@media (hover: hover) { .menu-btn:hover { background: var(--accent); color: var(--on-accent); } }
-html.has-menu { overflow: hidden; }
-.menu {
-  position: fixed; inset: 0 0 auto; margin: 0 auto; padding: 0; border: 0;
-  width: min(100% - var(--page-pad) * 2, var(--bar-w)); max-width: none; max-height: 100%;
-  overflow: auto; overscroll-behavior: contain;
-  border-radius: 0 0 var(--r-xl) var(--r-xl); background: var(--surface-64); color: var(--ink-2);
-}
-.menu::backdrop { background: var(--night-64); -webkit-backdrop-filter: blur(var(--sp-2)); backdrop-filter: blur(var(--sp-2)); }
-.menu, .menu::backdrop { opacity: 0; transition: opacity var(--dur-base) var(--ease), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete; }
-.menu[open], .menu[open]::backdrop { opacity: 1; }
-@starting-style { .menu[open], .menu[open]::backdrop { opacity: 0; } }
-.menu-body { padding: calc(env(safe-area-inset-top, 0px) + var(--sp-4)) var(--pad-glass) var(--pad-glass); }
-.menu-close {
-  position: relative; display: block; width: var(--sp-12); height: var(--sp-12); margin-left: auto; padding: 0; cursor: pointer;
-  border: 0; border-radius: 50%; background: var(--ink-08); color: var(--ink-2);
-}
-.menu-close::before, .menu-close::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--sp-4); height: var(--bw); margin: calc(var(--bw) / -2) 0 0 calc(var(--sp-4) / -2); background: currentColor; rotate: 45deg; }
-.menu-close::after { rotate: -45deg; }
-@media (hover: hover) { .menu-close:hover { background: var(--accent); color: var(--on-accent); } }
-.menu-list { list-style: none; margin-top: var(--gap-section); }
-.menu-list + .menu-list { margin-top: var(--gap-section); }
-.menu-list a, .menu-list li > span { display: block; padding: var(--gap-list) 0; line-height: var(--lh-ui); letter-spacing: var(--ls-heading); text-decoration: none; color: var(--ink-2); transition: color var(--dur-base) var(--ease); }
-.menu-list [aria-current] { color: var(--faint); }
-@media (hover: hover) { .menu-list a:hover { color: var(--accent); } }
-/* ===== 共通：三本線のメニューここまで ===== */
-
-/* ===== 共通：写真の枠 ===== */
-/* くすませず、黒を締める（法則6） */
-.ph {
-  display: flex; gap: var(--gap-item); height: var(--ph-h);
-  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; contain: inline-size;
-  scrollbar-width: none; border-radius: var(--r-xl);
-}
-.ph::-webkit-scrollbar { display: none; }
-.ph img {
-  flex: 0 0 auto; width: auto; height: 100%; max-width: calc(100% - var(--sp-12));
-  object-fit: cover; border-radius: var(--r-xl);
-  filter: contrast(1.06) saturate(.95);
-}
-.ph img:only-child { width: 100%; max-width: none; }
-.ph-box { position: relative; }
-.ph-btn {
-  position: absolute; top: 50%; z-index: 1; width: var(--sp-12); height: var(--sp-12); margin-top: calc(var(--sp-12) / -2);
-  display: none; place-items: center; padding: 0; cursor: pointer;
-  border: 0; border-radius: 50%; background: var(--surface-48); box-shadow: var(--edge-light);
-  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
-  font: inherit; line-height: var(--lh-none); color: var(--ink-2);
-  transition: opacity var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
-}
-.ph-btn.prev { left: var(--sp-4); } .ph-btn.next { right: var(--sp-4); }
-.ph-btn[disabled] { opacity: 0; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) { .ph-btn { display: grid; } .ph-btn:hover { background: var(--accent); color: var(--on-accent); } }
-/* ===== 共通：写真の枠ここまで ===== */
-
-/* ===== 共通：ボタンと補足 ===== */
-.btn {
-  display: flex; width: 100%; align-items: center; justify-content: center;
-  min-height: var(--size-control); padding: 0 var(--gap-list); border: 0; border-radius: var(--r-pill);
-  font-size: var(--fs-md); font-weight: var(--fw-medium); line-height: var(--lh-ui); letter-spacing: var(--ls-heading); text-decoration: none; white-space: nowrap;
-  color: var(--on-accent); background: var(--accent); box-shadow: 0 0 var(--sp-8) var(--accent-24);
-  max-width: var(--btn-w); margin-inline: auto;
-  transition: transform var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
-}
-.btn.ghost { color: var(--ink-2); background: var(--ink-08); box-shadow: var(--edge-light); }
-.btn:active { transform: scale(var(--press)); transition-duration: var(--dur-press); }
-@media (hover: hover) {
-  .btn:hover { background: var(--accent-hover); }
-  .btn.ghost:hover { background: var(--accent-16); box-shadow: var(--edge-light), 0 0 var(--sp-8) var(--accent-24); }
-}
-.note { margin-top: var(--gap-list); font-size: var(--fs-sm); color: var(--soft); }
-.sec-note { margin-bottom: var(--gap-section); }
-/* ===== 共通：ボタンと補足ここまで ===== */
-
-/* ===== 共通：項目と内容の表・地図・線のボタン ===== */
-.info { display: grid; gap: var(--gap-block); }
-.info > div { display: grid; gap: var(--gap-tight); }
-.info dt { font-size: var(--fs-sm); letter-spacing: var(--ls-heading); color: var(--soft); }
-.hours dd { font-variant-numeric: tabular-nums; }
-.mapbox { border-radius: var(--r-xl); overflow: hidden; background: var(--paper); aspect-ratio: 3 / 2; }
-/* 地図は暗い部屋に合わせて明暗を反転し、灯りの色をうっすら乗せる（法則6） */
-.mapbox iframe { display: block; width: 100%; height: 100%; border: 0; filter: invert(.92) hue-rotate(180deg) sepia(.35) saturate(.9) brightness(.9); }
-.line {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--gap-head);
-  min-height: var(--size-control); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6);
-  border-radius: var(--r-pill); text-decoration: none;
-  transition: transform var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
-}
-.action-copy { min-width: 0; line-height: var(--lh-ui); font-weight: var(--fw-medium); letter-spacing: var(--ls-heading); }
-.line-arrow { flex: 0 0 var(--sp-10); width: var(--sp-10); height: var(--sp-10); display: grid; place-items: center; border-radius: 50%; background: var(--ink-08); line-height: var(--lh-none); color: var(--ink-2); }
-.line:active { transform: scale(var(--press)); transition-duration: var(--dur-press); }
-@media (hover: hover) { .line:hover { background-color: var(--accent-16); } .line:hover .line-arrow { background: var(--accent); color: var(--on-accent); } }
-.maplink { margin-top: var(--gap-list); }
-/* ===== 共通：項目と内容の表・地図・線のボタンここまで ===== */
-/* ===== 共通：営業時間の表 ===== */
-/* 4.29。data-state：loading（確認中の文）・list（表）・error（読み込めなかった文）。届いた中身は dur-base で置く（3.13） */
-.hours-box:not([data-state="loading"]) .hours-wait, .hours-box:not([data-state="list"]) .hours, .hours-box:not([data-state="error"]) .hours-error { display: none; }
-.hours-box .hours, .hours-error { animation: lamp-on var(--dur-base) var(--ease) both; }
-.hours-wait, .hours-error { color: var(--muted); }
-/* ===== 共通：営業時間の表ここまで ===== */
-
-/* ===== 共通：特徴の札 ===== */
-.tags { list-style: none; display: flex; flex-wrap: wrap; gap: var(--gap-item); }
-.tags li { padding: var(--pad-chip); border-radius: var(--r-pill); background: var(--ink-08); box-shadow: var(--edge-light); font-size: var(--fs-sm); line-height: var(--lh-ui); white-space: nowrap; color: var(--muted); }
-/* ===== 共通：特徴の札ここまで ===== */
-
-/* ===== 共通：印 ===== */
-.e { --mark: var(--sp-12); display: grid; grid-template-columns: var(--mark) minmax(0, 1fr); column-gap: var(--gap-block); align-content: start; }
-.e > * { grid-column: 2; }
-.e::before { content: ""; grid-column: 1; grid-row: 1 / span 2; width: var(--mark); height: var(--mark); background: var(--accent); filter: drop-shadow(0 0 var(--sp-2) var(--accent-48)); -webkit-mask: var(--e) center / contain no-repeat; mask: var(--e) center / contain no-repeat; }
-.e-purse { --e: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='22.2'/%3E%3Ccircle cx='24' cy='24' r='10.5'/%3E%3Cpath d='M19.8 17.8l4.2 5.6 4.2-5.6M24 23.4V31M20.2 24.8h7.6M20.2 27.8h7.6'/%3E%3C/g%3E%3C/svg%3E"); }
-/* ===== 共通：印ここまで ===== */
-
-/* ===== 共通：頭の写真 ===== */
-/* 奥の層 */
-/* トップは看板と同じ写真。ほかのページは低めにする */
-/* 高さは画面の幅だけで決める（画面の高さを使うと、LINEの中などでバーの出入りのたびに写真の大きさが変わる） */
-.key { position: relative; height: clamp(320px, 45vw, 640px); overflow: hidden; }
-.key picture, .key img { display: block; width: 100%; height: 100%; }
-.key img { object-fit: cover; object-position: 47% 50%; animation: lamp-on var(--dur-light) var(--ease) both; }
-/* 灯りの届く先が闇に溶ける（下へ暗く：法則1） */
-.key { -webkit-mask-image: linear-gradient(#000 56%, transparent); mask-image: linear-gradient(#000 56%, transparent); }
-/* 奥の層の視差（スクロールに連動するアニメーション。スクロールと同じ仕組みで動くのでずれない。使えないブラウザは動かさない） */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .key img { animation: lamp-on var(--dur-light) var(--ease) both, key-drift linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 640px; }
-  }
-}
-@keyframes key-drift { to { transform: translateY(calc(var(--parallax) * 640px)); } }
-@media (max-width: 640px) { .key { height: auto; aspect-ratio: 4 / 5; } }
-.key-sub { height: 400px; }
-.key-sub img { object-position: 50% 50%; }
-@media (max-width: 640px) { .key-sub { height: 320px; aspect-ratio: auto; } }
-/* ===== 共通：頭の写真ここまで ===== */
-
-/* ===== 共通：寄せ ===== */
-/* 法則8 */
-.page-title h1, .page-title .lead, .sec h2:not(.name) { text-align: center; }
-.page-title h1::after, .sec h2:not(.name)::after { margin-inline: auto; }
-/* 主に付く文は主にそろえる */
-.page-title p, .sec-note { text-align: center; }
-/* ===== 共通：寄せここまで ===== */
-
-
 /* ===== このページだけ：トップ ===== */
 /* ---------- 灯る点（お知らせ・営業状況・営業時間の今日の印） ---------- */
 .notice h2::before, .topbar p::before, .hours-week > [aria-current]::before { content: ""; flex: none; width: var(--sp-2); height: var(--sp-2); border-radius: 50%; background: var(--faint); }
@@ -429,9 +77,27 @@ html.has-menu { overflow: hidden; }
 .notice h2::before { transition: background-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease); }
 .notice-list { list-style: none; max-height: calc(var(--fs-md) * var(--lh-text) * 8); overflow-y: auto; }
 .notice-list.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fs-md) * var(--lh-text)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--fs-md) * var(--lh-text)), transparent); }
-.notice-list li { white-space: pre-line; }
-.notice-list li + li { margin-top: var(--gap-block); }
-.notice-list h3 { margin-bottom: var(--gap-item); font-size: var(--fs-md); white-space: normal; }
+.notice-list li { white-space: pre-line; background: var(--ink-08); border: var(--bw) solid transparent; border-radius: var(--r-md); padding: var(--pad-part); }
+.notice-list li + li { margin-top: var(--gap-list); }
+.notice-list h3 { font-size: var(--fs-md); white-space: normal; }
+.notice-list h3 + .notice-body { margin-top: var(--gap-item); }
+/* 畳めるお知らせの本文：開くときは dur-base で点き、閉じるときは消えきってから詰める（法則5） */
+.notice-body[id] { transition: opacity var(--dur-base) var(--ease); }
+.notice-body.lit-in { animation: lamp-on var(--dur-base) var(--ease); }
+.notice-body.lit-out { opacity: 0; }
+.notice-list h3 button {
+  display: flex; align-items: flex-start; gap: var(--gap-item); width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  color: inherit; font: inherit; letter-spacing: inherit; text-align: left;
+  transition: color var(--dur-base) var(--ease);
+}
+.notice-list h3 button::after {
+  content: ""; flex: none; margin-left: auto; width: var(--sp-2); height: var(--sp-1);
+  margin-top: calc(var(--fs-md) * var(--lh-ui) / 2 - var(--sp-1) / 2);
+  background: var(--faint); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: background-color var(--dur-base) var(--ease), rotate var(--dur-base) var(--ease);
+}
+.notice-list h3 button[aria-expanded="true"]::after { rotate: 180deg; }
+@media (hover: hover) { .notice-list h3 button:hover { color: var(--accent-hover); } .notice-list h3 button:hover::after { background: var(--accent); } }
 .notice-list small { display: block; margin-top: var(--gap-tight); font-size: var(--fs-sm); color: var(--soft); }
 .notice-empty { color: var(--muted); }
 .notice:not([data-state="list"]) .notice-list, .notice:not([data-state="empty"]) .notice-empty { display: none; }
@@ -679,184 +345,9 @@ html.has-menu { overflow: hidden; }
   <a href="tel:0287339178">電話をかける</a>
 </nav>
 
+<script src="assets/common/shared.js"></script>
+<script src="assets/common/site.js"></script>
 <script>
-/* ===== 共通：Apps Script の URL ===== */
-/* シートの読み込みと応募の送信の送り先。Apps Script を出し直して URL が変わったら、ここだけ直す */
-const GAS_URL = "https://script.google.com/macros/s/AKfycbymfb-1zaPmaks9vQk_cmBJg2P-YCuKZFA8bLx5pZIbiTHPu_sgtex6ePEetcoQa9Bh/exec";
-/* ===== 共通：Apps Script の URLここまで ===== */
-/* ===== 共通：店の電話 ===== */
-const SHOP_TEL = { text: "0287-33-9178", href: "tel:0287339178" };
-const telLink = () => { const a = document.createElement("a"); a.href = SHOP_TEL.href; a.textContent = SHOP_TEL.text; return a; };
-/* ===== 共通：店の電話ここまで ===== */
-/* ===== 共通：日本時間 ===== */
-/* 日本時間のいま。ymd は "2026-11-28"、y・m・d は数、min は0時からの分。見ている端末の時間帯の設定によらない */
-const jstNow = () => {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .formatToParts(new Date()).map((x) => [x.type, x.value]));
-  return { ymd: p.year + "-" + p.month + "-" + p.day, y: Number(p.year), m: Number(p.month), d: Number(p.day), min: Number(p.hour) * 60 + Number(p.minute) };
-};
-/* ===== 共通：日本時間ここまで ===== */
-/* ===== 共通：三本線のメニュー ===== */
-(() => {
-  const btn = document.getElementById("menu-btn");
-  const menu = document.getElementById("site-menu");
-  if (!btn || !menu) return;
-  const root = document.documentElement;
-  if (typeof menu.showModal !== "function") { btn.hidden = true; return; }
-  btn.addEventListener("click", () => { menu.showModal(); root.classList.add("has-menu"); btn.setAttribute("aria-expanded", "true"); });
-  menu.addEventListener("close", () => { root.classList.remove("has-menu"); btn.setAttribute("aria-expanded", "false"); btn.focus(); });
-  menu.querySelector(".menu-close").addEventListener("click", () => menu.close());
-  menu.addEventListener("click", (e) => { if (e.target === menu) menu.close(); });
-  const bar = document.getElementById("status");
-  if (bar) {
-    const place = () => {
-      const on = bar.isConnected && bar.classList.contains("on") && !bar.classList.contains("hide");
-      root.style.setProperty("--menu-bar", on ? bar.offsetHeight + "px" : "0px");
-    };
-    new MutationObserver(place).observe(bar, { attributes: true, attributeFilter: ["class"] });
-    if (window.ResizeObserver) new ResizeObserver(place).observe(bar);
-    place();
-  }
-})();
-/* ===== 共通：三本線のメニューここまで ===== */
-/* ===== 共通：画面下のメニュー ===== */
-(() => {
-  const dock = document.getElementById("dock");
-  const until = dock && document.querySelector(dock.dataset.until);
-  if (!until) return;
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const hide = until.getBoundingClientRect().top < innerHeight;
-    dock.classList.toggle("hide", hide);
-    dock.inert = hide;
-  };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  update();
-})();
-/* ===== 共通：画面下のメニューここまで ===== */
-</script>
-<script>
-/* ===== 共通：写真の送りボタン ===== */
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const phButtons = (root) => root.querySelectorAll(".ph").forEach((ph) => {
-  if (ph.dataset.btn || ph.children.length < 2) return;
-  ph.dataset.btn = "1";
-  const box = document.createElement("div");
-  box.className = "ph-box";
-  ph.before(box);
-  box.append(ph);
-  const make = (cls, label, txt, dir) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ph-btn " + cls;
-    b.setAttribute("aria-label", label);
-    b.textContent = txt;
-    b.addEventListener("click", () => ph.scrollBy({ left: dir * ph.clientWidth * .8, behavior: reduce.matches ? "auto" : "smooth" }));
-    box.append(b);
-    return b;
-  };
-  const prev = make("prev", "前の写真", "←", -1);
-  const next = make("next", "次の写真", "→", 1);
-  const update = () => {
-    prev.disabled = ph.scrollLeft <= 1;
-    next.disabled = ph.scrollLeft >= ph.scrollWidth - ph.clientWidth - 1;
-  };
-  ph.addEventListener("scroll", update, { passive: true });
-  addEventListener("resize", update);
-  ph.querySelectorAll("img").forEach((img) => img.addEventListener("load", update));
-  update();
-});
-phButtons(document);
-/* ===== 共通：写真の送りボタンここまで ===== */
-</script>
-<script>
-/* ===== 共通：シートの読み込み ===== */
-const loadSheet = (type, key, show, fail) => {
-  let shown = null;
-  const draw = (list) => {
-    const sig = JSON.stringify(list);
-    if (sig === shown) return;
-    shown = sig;
-    show(list);
-  };
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
-  if (Array.isArray(cached)) draw(cached);
-  const ctrl = new AbortController();
-  setTimeout(() => ctrl.abort(), 8000);
-  fetch(GAS_URL + "?type=" + type, { signal: ctrl.signal })
-    .then((r) => r.json())
-    .then((d) => {
-      if (!d || !d.ok || !Array.isArray(d[type])) throw new Error("bad response");
-      try { localStorage.setItem(key, JSON.stringify(d[type])); } catch (e) {}
-      draw(d[type]);
-    })
-    .catch(() => { if (shown === null) fail(); });
-};
-/* ===== 共通：シートの読み込みここまで ===== */
-/* ===== 共通：営業時間 ===== */
-/* シートの「営業時間」「特別営業時間」から、日ごとの営業時間を出す（ページに営業時間は書かない）。
-   その日の営業時間は、特別営業時間があればそちらを優先し、なければ曜日の通常の営業時間。
-   7曜日がそろっていない一覧は使わない（null を返す） */
-const hoursModel = (list) => {
-  if (!Array.isArray(list)) return null;
-  const week = [], special = {};
-  const okHm = (v) => /^\d{2}:\d{2}$/.test(v || "");
-  list.forEach((r) => {
-    if (!r) return;
-    const h = okHm(r.open) && okHm(r.close) && r.open < r.close ? [r.open, r.close] : null;
-    if (!h && (r.open || r.close)) return;
-    if (Number.isInteger(r.wd) && r.wd >= 0 && r.wd < 7) week[r.wd] = h;
-    else if (/^\d{4}-\d{2}-\d{2}$/.test(r.date || "")) special[r.date] = { h, note: String(r.note || "").replace(/\s+/g, " ").trim() };
-  });
-  for (let wd = 0; wd < 7; wd++) if (week[wd] === undefined) return null;
-  /* 日付は "yyyy-mm-dd" の文字で扱い、曜日や足し算は UTC の 0時で計算する（時差でずれないように） */
-  const parse = (ymd) => new Date(ymd + "T00:00:00Z");
-  const add = (ymd, n) => { const d = parse(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  const wdOf = (ymd) => parse(ymd).getUTCDay();
-  /* その日の営業時間：h は [開店, 閉店]（休みは null）、special は特別営業時間の日か、note はシートのメモ */
-  const day = (ymd) => {
-    const sp = special[ymd];
-    return sp ? { ymd, wd: wdOf(ymd), h: sp.h, special: true, note: sp.note } : { ymd, wd: wdOf(ymd), h: week[wdOf(ymd)], special: false, note: "" };
-  };
-  const min = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
-  /* 今日から n 日ぶんの営業時間 */
-  const days = (from, n) => Array.from({ length: n }, (_, i) => day(add(from, i)));
-  /* いまの状態：state は open（営業中）・before（開店前）・after（閉店後）・closed（休み）。next は次に開く日（14日先まで。なければ null） */
-  const status = (t) => {
-    const today = day(t.ymd);
-    let state = "closed";
-    if (today.h) state = t.min < min(today.h[0]) ? "before" : t.min < min(today.h[1]) ? "open" : "after";
-    let next = null;
-    if (state === "after" || state === "closed") {
-      for (let n = 1; n <= 14 && !next; n++) { const d = day(add(t.ymd, n)); if (d.h) next = Object.assign(d, { n }); }
-    }
-    return { state, today, next };
-  };
-  /* 通常の営業時間を月曜から順に並べ、続いた曜日で時刻が同じものを1つにまとめる */
-  const groups = () => {
-    const out = [];
-    [1, 2, 3, 4, 5, 6, 0].forEach((wd) => {
-      const h = week[wd], key = h ? h.join("-") : "", last = out[out.length - 1];
-      if (last && last.key === key) last.wds.push(wd); else out.push({ key, h, wds: [wd] });
-    });
-    return out;
-  };
-  return { day, days, status, groups };
-};
-const WD = ["日", "月", "火", "水", "木", "金", "土"];
-/* "2026-12-31" → "12月31日（木）" */
-const mdText = (ymd) => {
-  const [, m, d] = ymd.split("-").map(Number);
-  return m + "月" + d + "日（" + WD[new Date(ymd + "T00:00:00Z").getUTCDay()] + "）";
-};
-/* シートを読めず、前回の営業時間もないときの文 */
-const hoursFail = (el) => el.replaceChildren("営業時間を読み込めませんでした。お電話（", telLink(), "）でご確認ください。");
-/* ===== 共通：営業時間ここまで ===== */
-
 /* ---------- お知らせ ---------- */
 (() => {
   const KEY = "momizo-notices";
@@ -879,20 +370,67 @@ const hoursFail = (el) => el.replaceChildren("営業時間を読み込めませ�
     return (+m[1] !== now.y ? m[1] + "年" : "") + +m[2] + "月" + +m[3] + "日まで";
   };
   let shown = null;
+  let opened = new Set();
   const render = (list) => {
     list = alive(list);
     const sig = JSON.stringify(list.map((n) => [n.title, n.text, n.until]));
     if (sig === shown) return;
     shown = sig;
-    ul.replaceChildren(...list.map((n) => {
+    const fold = list.length > 1;
+    const titles = new Set();
+    ul.replaceChildren(...list.map((n, i) => {
       const li = document.createElement("li");
       const t = String(n.title || "").trim();
-      if (t) { const h = document.createElement("h3"); h.textContent = t; li.append(h); }
-      li.append(String(n.text).replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim());
+      const body = document.createElement("div");
+      body.className = "notice-body";
+      body.append(String(n.text).replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim());
       const u = untilText(n.until);
-      if (u) { const sm = document.createElement("small"); sm.textContent = u; li.append(sm); }
+      if (u) { const sm = document.createElement("small"); sm.textContent = u; body.append(sm); }
+      if (t) {
+        const h = document.createElement("h3");
+        if (fold) {
+          titles.add(t);
+          const open = opened.has(t);
+          body.id = "notice-body-" + i;
+          body.hidden = !open;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("aria-expanded", String(open));
+          b.setAttribute("aria-controls", body.id);
+          const label = document.createElement("span");
+          label.textContent = t;
+          b.append(label);
+          let timer = 0;
+          b.addEventListener("click", () => {
+            const next = b.getAttribute("aria-expanded") !== "true";
+            b.setAttribute("aria-expanded", String(next));
+            clearTimeout(timer);
+            if (next) {
+              opened.add(t);
+              body.classList.remove("lit-out");
+              body.hidden = false;
+              body.classList.remove("lit-in");
+              void body.offsetWidth;
+              body.classList.add("lit-in");
+              more(ul);
+            } else {
+              opened.delete(t);
+              body.classList.remove("lit-in");
+              body.classList.add("lit-out");
+              const wait = parseFloat(getComputedStyle(body).transitionDuration) * 1000 || 0;
+              timer = setTimeout(() => { body.hidden = true; body.classList.remove("lit-out"); more(ul); }, wait);
+            }
+          });
+          h.append(b);
+        } else {
+          h.textContent = t;
+        }
+        li.append(h);
+      }
+      li.append(body);
       return li;
     }));
+    opened = new Set([...opened].filter((t) => titles.has(t)));
     box.dataset.state = list.length ? "list" : "empty";
     more(ul);
   };
@@ -963,30 +501,6 @@ const hoursFail = (el) => el.replaceChildren("営業時間を読み込めませ�
   /* 開店・閉店の時刻と日付の変わり目に合わせて、1分ごとに確かめ直す */
   setInterval(render, 60000);
 })();
-</script>
-<script>
-/* ===== 共通：灯りが点く・奥の層の視差 ===== */
-(() => {
-  const root = document.documentElement;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const targets = document.querySelectorAll("main > :not(:has(> .wrap)), main .wrap > *, .foot-body");
-  if (!reduce && "IntersectionObserver" in window) {
-    root.classList.add("js");
-    targets.forEach((el) => el.classList.add("lit"));
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-    targets.forEach((el) => io.observe(el));
-  }
-  const img = document.querySelector(".key img");
-  /* CSSで動かせるブラウザはCSSに任せる。使えないときだけ、パソコンに限ってここで動かす（スマホはスクロールとずれてカクつくため） */
-  if (!img || reduce || CSS.supports("animation-timeline: scroll()") || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  img.style.willChange = "transform";
-  const k = parseFloat(getComputedStyle(root).getPropertyValue("--parallax")) || 0;
-  let ticking = false;
-  const move = () => { ticking = false; const y = Math.min(scrollY, 640); img.style.transform = "translate3d(0," + (y * k).toFixed(1) + "px,0)"; };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
-  move();
-})();
-/* ===== 共通：灯りが点く・奥の層の視差ここまで ===== */
 </script>
 </body>
 </html>
